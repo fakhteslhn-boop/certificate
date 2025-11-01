@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa">
+<head>
+    
+    {% set certificate = frappe.db.get_value("LMS Certificate", doc.name, ["name", "member", "issue_date", "expiry_date", "course"], as_dict=True) %}
+    {% set member = frappe.db.get_value("User", doc.member, ["full_name"], as_dict=True) %}
+    {% set course = frappe.db.get_value("LMS Course", doc.course, ["title", "name"], as_dict=True) %}
+    {% set instructors = frappe.get_all("Course Instructor", {"parent": doc.course}, pluck="instructor", order_by="idx") %}
+    {% set Organization = frappe.db.get_value("Organization", doc.organization, ["Organization"],as_dict=True) %}
+    
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+ 
+  
+  
+  <title>گواهی‌نامه</title>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    @font-face{ font-family: 'firstfont'; src: url('https://element.devexpertsacademy.ir/app/file/f835ea812b') format('truetype'); font-weight: Bold; font-style: normal;}
+     body {color: #222; font-family:'firstfont' ; }
+    .page { width: 180mm; min-height: 297mm; padding: 30px; box-sizing: border-box; background: #fff; }
+    .container { border: 6px solid #0b63a3; padding: 28px; height: calc(297mm - 116px); display: flex; flex-direction: column; justify-content: space-between; }
+    .header { text-align: center; margin-bottom: 6mm; }
+    .logo { max-height: 70px; }
+    .title { font-size: 28px; font-weight: bold; color: #0b63a3; margin-top: 6px; }
+    .meta { margin-top: 8px; font-size: 14px; }
+    .content { font-size: 18px; line-height: 1.9; margin: 18px 12px; text-align: justify; }
+    .highlight { font-weight: bold; }
+    .fields { margin-top: 12px; }
+    .fields .row { margin-bottom: 8px; }
+    .footer { display:flex; justify-content:space-between; align-items:center; margin-top: 18px; }
+    .sign { text-align:center; }
+    .sign .name { font-weight:bold; }
+    .sign .title { font-size: 13px; color:#444; }
+    .seal { text-align:center; }
+    .small { font-size:12px; color:#666; }
+    .center { text-align:center; }
+    @media print {
+      .page { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="container" dir="rtl">
+      <div>
+        <div class="header">
+          <!-- اگر لوگو دارید، مسیر آن را اینجا تغییر دهید -->
+          <div class="title">گواهی‌نامه پایان دوره</div>
+          <div class="meta">
+            تاریخ صدور: <span class="highlight">{{ certificate.issue_date }}</span>
+            &nbsp;&nbsp;&nbsp;
+            شماره گواهینامه: <span class="highlight">{{ certificate_id }}</span>
+          </div>
+        </div>
+
+        <div class="content" dir="rtl">
+          بدین‌وسیله گواهی می‌شود:
+          <p class="fields">
+            سرکار خانم / جناب آقای <span class="highlight">{{ member.full_name }}</span>، 
+            در دوره مهارت‌آموزی <span class="highlight">{{ course.title }}</span> 
+            که توسط آکادمی کارشناسان با همکاری سازمان <span class="highlight">{{ Organization.organization }}</span> 
+            در بازه زمانی <span class="highlight">{{ start_date }}</span> تا <span class="highlight">{{ end_date }}</span> برگزار گردیده، 
+            شرکت نموده و با موفقیت دوره را به پایان رسانده است.
+          </p>
+
+          <p class="fields">
+            بر اساس ارزیابی‌های انجام‌شده، سطح مهارت کسب‌شده توسط ایشان: 
+            <span class="highlight">{{ skill_level }}</span> می‌باشد.
+          </p>
+
+          <p class="fields">
+            این گواهی‌نامه به منظور تأیید طی موفقیت‌آمیز فرآیند مهارت‌آموزی و کسب توانمندی‌های مورد انتظار صادر می‌گردد.
+          </p>
+
+          <p class="center small">با آرزوی موفقیت‌های روزافزون</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="sign">
+          <div class="name">{{ instructors.name }}</div>
+          <div class="title">ناظر سازمان</div>
+        </div>
+
+        <div class="seal">
+          <!-- جای مهر یا امضا -->
+          <div style="width:140px;height:80px;border:2px dashed #aaa; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#777;">
+            مهر و امضا
+          </div>
+        </div>
+
+        <div class="sign">
+          <div class="name">{{ director_name }}</div>
+          <div class="title">مدیرعامل و عضو هیئت مدیره</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
